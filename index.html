@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dinten Jawa — Tanggal Jawa di Menu Bar Mac</title>
+    <meta name="description" content="Aplikasi macOS menu bar yang menampilkan tanggal Jawa hari ini.">
+    <link rel="icon" href="icon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @custom-variant dark (&:where(.dark, .dark *));
+        @theme {
+            --font-sans: 'Inter', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+        @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+        @keyframes pulse-soft { 0%,100%{opacity:1} 50%{opacity:0.4} }
+        @keyframes grain-move { 0%{transform:translate(0)} 100%{transform:translate(-10%,-10%)} }
+
+        .animate-float { animation: float 5s ease-in-out infinite; }
+        .animate-pulse-soft { animation: pulse-soft 2s ease-in-out infinite; }
+
+        .shimmer-border {
+            background: linear-gradient(90deg, transparent, rgba(220,38,38,0.3), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 3s linear infinite;
+        }
+
+        /* Grain */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: -50%;
+            width: 200%;
+            height: 200%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+            animation: grain-move 8s steps(10) infinite;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1);
+        }
+        .reveal.visible { opacity: 1; transform: none; }
+    </style>
+</head>
+
+<body class="bg-stone-50 text-stone-900 dark:bg-[#0a0908] dark:text-stone-100 antialiased">
+
+    <!-- Nav -->
+    <nav
+        class="fixed top-0 inset-x-0 z-50 backdrop-blur-xl bg-stone-50/80 dark:bg-[#0a0908]/80 border-b border-stone-200/50 dark:border-stone-800/50">
+        <div class="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <img src="icon.png" alt="" width="28" height="28" class="rounded-lg">
+                <span class="font-bold text-sm tracking-tight">Dinten Jawa</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="#coba"
+                    class="text-xs font-medium text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors no-underline hidden sm:block">Coba</a>
+                <a href="#fitur"
+                    class="text-xs font-medium text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors no-underline hidden sm:block">Fitur</a>
+                <a href="#" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-stone-900 dark:bg-white text-white dark:text-stone-900 text-xs font-semibold
+                           hover:bg-stone-700 dark:hover:bg-stone-200 transition-colors no-underline">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    Download
+                </a>
+                <button id="themeToggle" aria-label="Toggle theme"
+                    class="w-8 h-8 rounded-lg flex items-center justify-center text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors cursor-pointer">
+                    <svg id="iconSun" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5" />
+                        <line x1="12" y1="1" x2="12" y2="3" />
+                        <line x1="12" y1="21" x2="12" y2="23" />
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                        <line x1="1" y1="12" x2="3" y2="12" />
+                        <line x1="21" y1="12" x2="23" y2="12" />
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                    </svg>
+                    <svg id="iconMoon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="pt-32 pb-8 px-6">
+        <div class="max-w-3xl mx-auto text-center">
+            <div
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-semibold mb-8">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse-soft"></span>
+                macOS Menu Bar App
+            </div>
+            <h1 class="text-5xl sm:text-6xl md:text-7xl font-black tracking-tighter leading-[0.95] mb-6">
+                Kalender Jawa,<br>
+                <span
+                    class="bg-gradient-to-r from-red-600 via-amber-600 to-orange-600 dark:from-red-400 dark:via-amber-400 dark:to-orange-400 bg-clip-text text-transparent">selalu
+                    terlihat.</span>
+            </h1>
+            <p class="text-stone-500 dark:text-stone-400 text-lg sm:text-xl max-w-lg mx-auto leading-relaxed mb-12">
+                Konversi otomatis tanggal Masehi ke kalender Jawa. Hari, pasaran, neptu &mdash; langsung di menu bar.
+            </p>
+        </div>
+    </section>
+
+    <!-- Live Card -->
+    <section class="px-6 pb-24">
+        <div class="max-w-sm mx-auto">
+            <!-- Shimmer wrapper -->
+            <div class="rounded-[20px] p-[1px] shimmer-border">
+                <div
+                    class="bg-white dark:bg-stone-900 rounded-[19px] overflow-hidden shadow-2xl shadow-stone-900/10 dark:shadow-black/40">
+                    <!-- Fake menu bar strip -->
+                    <div class="bg-stone-100 dark:bg-stone-950 px-4 py-2 flex items-center justify-between">
+                        <div class="flex gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-red-400/80"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+                        </div>
+                        <span id="menuBarText"
+                            class="text-[11px] font-mono text-stone-500 dark:text-stone-400">&mdash;</span>
+                    </div>
+                    <!-- Body -->
+                    <div class="px-8 py-8 text-center">
+                        <div id="liveTanggal"
+                            class="text-7xl font-black tabular-nums leading-none tracking-tighter mb-2">—</div>
+                        <div id="liveWulan" class="text-2xl font-bold mb-1">—</div>
+                        <div id="liveTahun" class="text-sm font-mono text-stone-400 dark:text-stone-500 mb-6">—</div>
+                        <div id="livePill"
+                            class="inline-block text-xs font-bold px-5 py-2 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 tracking-wide">
+                            —</div>
+                        <div class="mt-6 pt-5 border-t border-stone-100 dark:border-stone-800 space-y-2.5 text-left">
+                            <div class="flex justify-between text-[13px]">
+                                <span class="text-stone-400 dark:text-stone-600 flex items-center gap-2">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                                        <line x1="16" y1="2" x2="16" y2="6" />
+                                        <line x1="8" y1="2" x2="8" y2="6" />
+                                        <line x1="3" y1="10" x2="21" y2="10" />
+                                    </svg>
+                                    Masehi
+                                </span>
+                                <span id="liveMasehi"
+                                    class="font-medium font-mono text-stone-600 dark:text-stone-300">—</span>
+                            </div>
+                            <div class="flex justify-between text-[13px]">
+                                <span class="text-stone-400 dark:text-stone-600 flex items-center gap-2">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                                    </svg>
+                                    Hijriyah
+                                </span>
+                                <span id="liveHijri"
+                                    class="font-medium font-mono text-stone-600 dark:text-stone-300">—</span>
+                            </div>
+                            <div class="flex justify-between text-[13px]">
+                                <span class="text-stone-400 dark:text-stone-600 flex items-center gap-2">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="4" y1="9" x2="20" y2="9" />
+                                        <line x1="4" y1="15" x2="20" y2="15" />
+                                        <line x1="10" y1="3" x2="8" y2="21" />
+                                        <line x1="16" y1="3" x2="14" y2="21" />
+                                    </svg>
+                                    Neptu
+                                </span>
+                                <span id="liveNeptu"
+                                    class="font-medium font-mono text-stone-600 dark:text-stone-300">—</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section id="fitur" class="px-6 py-20 border-t border-stone-200 dark:border-stone-800/50">
+        <div class="max-w-4xl mx-auto">
+            <div class="grid sm:grid-cols-3 gap-12 sm:gap-8">
+                <div class="reveal text-center sm:text-left">
+                    <div
+                        class="inline-flex w-11 h-11 rounded-xl bg-red-100 dark:bg-red-500/10 items-center justify-center mb-4">
+                        <svg class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                            <path d="M3 3v5h5" />
+                            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                            <path d="M16 16h5v5" />
+                        </svg>
+                    </div>
+                    <h3 class="font-bold mb-2">Konversi via JDN</h3>
+                    <p class="text-sm text-stone-500 dark:text-stone-400 leading-relaxed">Masehi ke Jawa lewat Julian
+                        Day Number. Akurat tanpa anchor point.</p>
+                </div>
+                <div class="reveal text-center sm:text-left">
+                    <div
+                        class="inline-flex w-11 h-11 rounded-xl bg-orange-100 dark:bg-orange-500/10 items-center justify-center mb-4">
+                        <svg class="w-5 h-5 text-orange-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8" y1="2" x2="8" y2="6" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
+                        </svg>
+                    </div>
+                    <h3 class="font-bold mb-2">Hari &amp; Pasaran</h3>
+                    <p class="text-sm text-stone-500 dark:text-stone-400 leading-relaxed">Saptawara dan Pancawara
+                        lengkap. Akad Pahing, Selasa Kliwon, dst.</p>
+                </div>
+                <div class="reveal text-center sm:text-left">
+                    <div
+                        class="inline-flex w-11 h-11 rounded-xl bg-violet-100 dark:bg-violet-500/10 items-center justify-center mb-4">
+                        <svg class="w-5 h-5 text-violet-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="4" y1="9" x2="20" y2="9" />
+                            <line x1="4" y1="15" x2="20" y2="15" />
+                            <line x1="10" y1="3" x2="8" y2="21" />
+                            <line x1="16" y1="3" x2="14" y2="21" />
+                        </svg>
+                    </div>
+                    <h3 class="font-bold mb-2">Neptu</h3>
+                    <p class="text-sm text-stone-500 dark:text-stone-400 leading-relaxed">Bobot hari + neptu pasaran
+                        dihitung otomatis dari pustaka KalenderJawa.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Try Converter -->
+    <section id="coba" class="px-6 py-20">
+        <div class="max-w-xl mx-auto">
+            <div class="reveal text-center mb-8">
+                <h2 class="text-2xl font-bold tracking-tight mb-2">Coba Konversi</h2>
+                <p class="text-sm text-stone-500 dark:text-stone-400">Pilih tanggal Masehi, lihat hasilnya langsung.</p>
+            </div>
+            <div
+                class="reveal rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-6 shadow-lg shadow-stone-900/5 dark:shadow-black/20">
+                <label for="tryDate"
+                    class="text-xs font-semibold text-stone-400 dark:text-stone-500 uppercase tracking-wider mb-2 block">Tanggal
+                    Masehi</label>
+                <input type="date" id="tryDate" class="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-700
+                           bg-stone-50 dark:bg-stone-800 text-stone-900 dark:text-stone-100
+                           text-base font-mono outline-none focus:border-red-400 focus:ring-2 focus:ring-red-400/10
+                           transition-all duration-200 mb-4 [color-scheme:dark]">
+                <div id="tryResult"
+                    class="rounded-xl bg-stone-50 dark:bg-stone-800/50 border border-stone-100 dark:border-stone-700/50 px-6 py-5 text-center flex flex-col items-center justify-center gap-2 min-h-[100px] transition-all duration-300">
+                    <span class="text-sm text-stone-400 dark:text-stone-500">Hasil konversi akan muncul di sini</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tech -->
+    <section class="px-6 py-16 border-stone-200 dark:border-stone-800/50">
+        <div class="max-w-4xl mx-auto text-center">
+            <p class="text-xs font-bold uppercase tracking-[0.15em] text-stone-400 dark:text-stone-500 mb-6">Dibangun
+                dengan</p>
+            <div class="flex gap-3 justify-center flex-wrap">
+                <a href="https://github.com/kalenderjawa/pustaka-swift"
+                    class="reveal group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-lg border border-stone-200 dark:border-stone-800
+                           bg-white dark:bg-stone-900 no-underline hover:border-stone-300 dark:hover:border-stone-700 hover:shadow-sm transition-all duration-200">
+                    <svg class="w-4 h-4 text-stone-400 group-hover:text-red-500 transition-colors" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                    </svg>
+                    <span class="text-sm font-semibold text-stone-700 dark:text-stone-300">KalenderJawa</span>
+                </a>
+                <a href="https://github.com/kalenderjawa/petungan-swift"
+                    class="reveal group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-lg border border-stone-200 dark:border-stone-800
+                           bg-white dark:bg-stone-900 no-underline hover:border-stone-300 dark:hover:border-stone-700 hover:shadow-sm transition-all duration-200">
+                    <svg class="w-4 h-4 text-stone-400 group-hover:text-orange-500 transition-colors"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="2" y1="12" x2="22" y2="12" />
+                        <path
+                            d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                    </svg>
+                    <span class="text-sm font-semibold text-stone-700 dark:text-stone-300">Petungan</span>
+                </a>
+                <div
+                    class="reveal inline-flex items-center gap-2.5 px-4 py-2.5 rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900">
+                    <svg class="w-4 h-4 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                        <line x1="8" y1="21" x2="16" y2="21" />
+                        <line x1="12" y1="17" x2="12" y2="21" />
+                    </svg>
+                    <span class="text-sm font-semibold text-stone-700 dark:text-stone-300">SwiftUI</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 px-6 border-t border-stone-200 dark:border-stone-800/50">
+        <div class="max-w-4xl mx-auto flex items-center justify-between text-xs text-stone-400 dark:text-stone-500">
+            <span>&copy; 2026 Dinten Jawa</span>
+            <a href="https://github.com/kalenderjawa"
+                class="hover:text-stone-600 dark:hover:text-stone-300 transition-colors no-underline">Kalender Jawa</a>
+        </div>
+    </footer>
+
+    <script>
+        const ISLAMIC_EPOCH = 1948439, HIJRI_OFFSET = 512;
+        const WULAN = ['Sura', 'Sapar', 'Mulud', 'Bakda Mulud', 'Jumadilawal', 'Jumadilakir', 'Rejeb', 'Ruwah', 'Pasa', 'Sawal', 'Sela', 'Besar'];
+        const DINTEN = [{ n: 'Senen', b: 5 }, { n: 'Selasa', b: 5 }, { n: 'Rebo', b: 7 }, { n: 'Kemis', b: 8 }, { n: 'Jemah', b: 6 }, { n: 'Sebtu', b: 11 }, { n: 'Akad', b: 5 }];
+        const PASARAN = [{ n: 'Legi', p: 5 }, { n: 'Pahing', p: 9 }, { n: 'Pon', p: 7 }, { n: 'Wage', p: 4 }, { n: 'Kliwon', p: 8 }];
+        const TAUN = ['Alip', 'Ehe', 'Jimawal', 'Je', 'Dal', 'Be', 'Wawu', 'Jimakir'];
+        const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+        function g2j(y, m, d) { const a = Math.floor((14 - m) / 12), Y = y + 4800 - a, M = m + 12 * a - 3; return d + Math.floor((153 * M + 2) / 5) + 365 * Y + Math.floor(Y / 4) - Math.floor(Y / 100) + Math.floor(Y / 400) - 32045 }
+        function i2j(y, m, d) { return d + Math.ceil(29.5 * (m - 1)) + (y - 1) * 354 + Math.floor((3 + 11 * y) / 30) + ISLAMIC_EPOCH - 1 }
+        function j2i(j) { const D = j - ISLAMIC_EPOCH + 1; let y = Math.floor((30 * D + 10646) / 10631), f = i2j(y, 1, 1); if (j < f) { y--; f = i2j(y, 1, 1) } const m = Math.min(12, Math.ceil((j - f + 1) / 29.5)); return { y, m, d: j - i2j(y, m, 1) + 1 } }
+
+        function conv(dt) {
+            const y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate(), jdn = g2j(y, m, d), is = j2i(jdn - 1), jy = is.y + HIJRI_OFFSET;
+            const di = DINTEN[(dt.getDay() + 6) % 7], pa = PASARAN[jdn % 5], ti = ((jy - 1867) % 8 + 8) % 8;
+            return { tg: is.d, wl: WULAN[is.m - 1], th: jy, di, pa, tp: TAUN[ti], hi: is.y, np: di.b + pa.p, g: { y, m, d, dw: dt.getDay() } };
+        }
+        function fG(r) { return HARI[r.g.dw] + ', ' + r.g.d + ' ' + BLN[r.g.m - 1] + ' ' + r.g.y }
+
+        // Live
+        !function () {
+            const r = conv(new Date());
+            document.getElementById('liveTanggal').textContent = r.tg;
+            document.getElementById('liveWulan').textContent = r.wl;
+            document.getElementById('liveTahun').textContent = r.th + 'J \u00b7 ' + r.tp;
+            document.getElementById('livePill').textContent = r.di.n + ' ' + r.pa.n + ' \u00b7 Neptu ' + r.np;
+            document.getElementById('liveMasehi').textContent = fG(r);
+            document.getElementById('liveHijri').textContent = r.hi + ' H';
+            document.getElementById('liveNeptu').textContent = r.np + ' (' + r.di.n.toLowerCase() + '=' + r.di.b + ' + ' + r.pa.n.toLowerCase() + '=' + r.pa.p + ')';
+            document.getElementById('menuBarText').textContent = r.tg + ' ' + r.wl + ' ' + r.th + 'J';
+        }();
+
+        // Try
+        const ti = document.getElementById('tryDate'), to = document.getElementById('tryResult');
+        ti.valueAsDate = new Date(); doT();
+        ti.addEventListener('input', doT);
+        function doT() {
+            if (!ti.value) { to.innerHTML = '<span class="text-sm text-stone-400 dark:text-stone-500">Hasil konversi akan muncul di sini</span>'; return }
+            const p = ti.value.split('-'), r = conv(new Date(+p[0], +p[1] - 1, +p[2]));
+            to.innerHTML =
+                '<div class="text-3xl font-black tracking-tighter">' + r.tg + ' ' + r.wl + ' ' + r.th + 'J</div>' +
+                '<div class="text-sm text-stone-500 dark:text-stone-400">' + r.di.n + ' ' + r.pa.n + ' \u00b7 Neptu ' + r.np + '</div>' +
+                '<div class="text-xs font-mono px-3 py-1 rounded-full bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 mt-1">' + fG(r) + '</div>';
+        }
+
+        // Reveal
+        const obs = new IntersectionObserver(e => { e.forEach((x, i) => { if (x.isIntersecting) { x.target.style.transitionDelay = (i * 0.08) + 's'; x.target.classList.add('visible') } }) }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+        // Theme
+        !function () {
+            const btn = document.getElementById('themeToggle'), html = document.documentElement;
+            const s = localStorage.getItem('dj-theme');
+            if (s === 'dark') html.classList.add('dark');
+            else if (!s && window.matchMedia('(prefers-color-scheme:dark)').matches) html.classList.add('dark');
+            btn.addEventListener('click', () => {
+                const d = html.classList.toggle('dark');
+                localStorage.setItem('dj-theme', d ? 'dark' : 'light');
+            });
+        }();
+    </script>
+
+</body>
+
+</html>
